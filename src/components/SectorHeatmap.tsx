@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import type { ComputedCompany, Currency, Sector } from '../types';
+import type { LiveOverlayMeta } from '../engine/liveMarket';
 import { formatCap, formatPct, formatPrice, getSharePriceUsd, getReturnOverMonths, getYtdReturn } from '../engine/simulation';
+import { TOTAL_MONTHS } from '../data/macro';
 import { layoutSquarifiedTreemap } from '../engine/treemap';
 import { CountryFlag } from './FlagsAndLogos';
 
@@ -9,13 +11,14 @@ interface SectorHeatmapProps {
   monthIndex: number;
   currency: Currency;
   usdToVsd: number;
+  liveMeta: LiveOverlayMeta;
   onSelectCompany: (id: string) => void;
 }
 
-type ColorMetric = '1M' | 'YTD' | '1Y';
+type ColorMetric = '1D' | '1M' | 'YTD' | '1Y';
 
 function finvizColor(pct: number, metric: ColorMetric): string {
-  const scale = metric === '1M' ? 0.35 : metric === 'YTD' ? 0.75 : 1;
+  const scale = metric === '1D' ? 0.1 : metric === '1M' ? 0.35 : metric === 'YTD' ? 0.75 : 1;
   const v = pct / scale;
   if (v >= 45) return '#1a7f46';
   if (v >= 22) return '#226c43';
@@ -32,8 +35,10 @@ export const SectorHeatmap: React.FC<SectorHeatmapProps> = ({
   monthIndex,
   currency,
   usdToVsd,
+  liveMeta,
   onSelectCompany,
 }) => {
+  const isLive1D = monthIndex >= TOTAL_MONTHS - 1 && liveMeta.isLiveConnected;
   const [scope, setScope] = useState<'ALL' | 'VENNSA'>('ALL');
   const [metric, setMetric] = useState<ColorMetric>('1Y');
   const [hovered, setHovered] = useState<{
@@ -68,7 +73,9 @@ export const SectorHeatmap: React.FC<SectorHeatmapProps> = ({
       const mom = getReturnOverMonths(c, monthIndex, 1) ?? 0;
       const yoy = getReturnOverMonths(c, monthIndex, 12) ?? 0;
       const ytd = getYtdReturn(c, monthIndex) ?? 0;
-      const pct = metric === '1M' ? mom : metric === 'YTD' ? ytd : yoy;
+      const day = liveMeta.dayChanges[c.def.id] ?? 0;
+      const effectiveMetric = metric === '1D' && !isLive1D ? '1M' : metric;
+      const pct = effectiveMetric === '1D' ? day : effectiveMetric === '1M' ? mom : effectiveMetric === 'YTD' ? ytd : yoy;
 
       if (!map.has(c.def.sector)) {
         map.set(c.def.sector, { sector: c.def.sector, totalCap: 0, items: [] });
@@ -98,12 +105,15 @@ export const SectorHeatmap: React.FC<SectorHeatmapProps> = ({
       );
       return { ...sr, headerH, children };
     });
-  }, [companies, monthIndex, scope, metric]);
+  }, [companies, monthIndex, scope, metric, isLive1D, liveMeta.dayChanges]);
 
+  const effectiveMetric = metric === '1D' && !isLive1D ? '1M' : metric;
   const legendStops =
-    metric === '1M'
+    effectiveMetric === '1D'
+      ? ['-3%', '-1.5%', '0%', '+1.5%', '+3%+']
+      : effectiveMetric === '1M'
       ? ['-12%', '-5%', '0%', '+5%', '+15%']
-      : metric === 'YTD'
+      : effectiveMetric === 'YTD'
       ? ['-25%', '-10%', '0%', '+10%', '+35%']
       : ['-35%', '-15%', '0%', '+15%', '+45%'];
   const legendColors = ['#a11f28', '#7d242b', '#383d47', '#28563f', '#1a7f46'];
@@ -122,9 +132,9 @@ export const SectorHeatmap: React.FC<SectorHeatmapProps> = ({
             </button>
           </div>
           <div className="ctrl-group" title="Color by Performance Period">
-            {(['1M', 'YTD', '1Y'] as ColorMetric[]).map((m) => (
-              <button key={m} className={`ctrl-seg mono ${metric === m ? 'active' : ''}`} onClick={() => setMetric(m)}>
-                {m}
+            {(isLive1D ? (['1D', '1M', 'YTD', '1Y'] as ColorMetric[]) : (['1M', 'YTD', '1Y'] as ColorMetric[])).map((m) => (
+              <button key={m} className={`ctrl-seg mono ${effectiveMetric === m ? 'active' : ''}`} onClick={() => setMetric(m)}>
+                {m === '1D' ? 'Today' : m}
               </button>
             ))}
           </div>
@@ -235,7 +245,7 @@ export const SectorHeatmap: React.FC<SectorHeatmapProps> = ({
                       y={tile.y + 0.6}
                       width={Math.max(0, tile.w - 1.2)}
                       height={Math.max(0, tile.h - 1.2)}
-                      fill={finvizColor(pct, metric)}
+                      fill={finvizColor(pct, effectiveMetric)}
                       stroke={isVennsa ? '#38bdf8' : '#11141a'}
                       strokeWidth={isVennsa ? 1.4 : 0.8}
                     />

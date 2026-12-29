@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpDown, Plus, Check, Star, Download } from 'lucide-react';
 import type { ComputedCompany, Currency, MacroMonth, Origin, Sector } from '../types';
+import type { LiveOverlayMeta } from '../engine/liveMarket';
+import { TOTAL_MONTHS } from '../data/macro';
 import {
   formatCap,
   formatPct,
@@ -22,6 +24,7 @@ interface MarketTableProps {
   currency: Currency;
   comparedIds: string[];
   watchlistIds: string[];
+  liveMeta: LiveOverlayMeta;
   onToggleCompare: (id: string) => void;
   onToggleWatchlist: (id: string) => void;
   onSelectCompany: (id: string) => void;
@@ -90,10 +93,12 @@ export const MarketTable: React.FC<MarketTableProps> = ({
   currency,
   comparedIds,
   watchlistIds,
+  liveMeta,
   onToggleCompare,
   onToggleWatchlist,
   onSelectCompany,
 }) => {
+  const isLive1D = monthIndex >= TOTAL_MONTHS - 1 && liveMeta.isLiveConnected;
   const [search, setSearch] = useState('');
   const [activePreset, setActivePreset] = useState(0);
   const [tableMode, setTableMode] = useState<TableMode>('OVERVIEW');
@@ -129,7 +134,10 @@ export const MarketTable: React.FC<MarketTableProps> = ({
       .map((c) => {
         const cap = c.caps[monthIndex] ?? 0;
         const price = getSharePriceUsd(c, monthIndex) ?? 0;
-        const mom = getReturnOverMonths(c, monthIndex, 1) ?? 0;
+        const mom =
+          isLive1D && typeof liveMeta.dayChanges[c.def.id] === 'number'
+            ? liveMeta.dayChanges[c.def.id]
+            : getReturnOverMonths(c, monthIndex, 1) ?? 0;
         const yoy = getReturnOverMonths(c, monthIndex, 12) ?? 0;
         const ytd = getYtdReturn(c, monthIndex) ?? 0;
         const fiveY = getReturnOverMonths(c, monthIndex, 60);
@@ -158,7 +166,7 @@ export const MarketTable: React.FC<MarketTableProps> = ({
           default: return (a.cap - b.cap) * dir;
         }
       });
-  }, [companies, monthIndex, search, filterCfg, sortKey, sortAsc]);
+  }, [companies, monthIndex, search, filterCfg, sortKey, sortAsc, isLive1D, liveMeta.dayChanges]);
 
   const handleExportCsv = () => {
     const header = ['Rank', 'Exchange', 'Ticker', 'Company', 'Country', 'Sector', `MarketCap_${currency}_B`, 'Price_USD', '1M_%', '1Y_%', 'Est_PE', 'Est_Rev_USD_B'];
@@ -297,7 +305,9 @@ export const MarketTable: React.FC<MarketTableProps> = ({
                 {tableMode === 'OVERVIEW' && (
                   <>
                     <th style={{ textAlign: 'right' }} onClick={() => handleSort('price')}>Price</th>
-                    <th style={{ textAlign: 'right' }} onClick={() => handleSort('mom')}>1M</th>
+                    <th style={{ textAlign: 'right' }} onClick={() => handleSort('mom')}>
+                      {isLive1D ? 'Today' : '1M'}
+                    </th>
                     <th style={{ textAlign: 'right' }} onClick={() => handleSort('yoy')}>1Y</th>
                     <th>Price (3Y)</th>
                     <th>Country</th>
@@ -316,7 +326,9 @@ export const MarketTable: React.FC<MarketTableProps> = ({
 
                 {tableMode === 'RETURNS' && (
                   <>
-                    <th style={{ textAlign: 'right' }} onClick={() => handleSort('mom')}>1M</th>
+                    <th style={{ textAlign: 'right' }} onClick={() => handleSort('mom')}>
+                      {isLive1D ? 'Today' : '1M'}
+                    </th>
                     <th style={{ textAlign: 'right' }} onClick={() => handleSort('ytd')}>YTD</th>
                     <th style={{ textAlign: 'right' }} onClick={() => handleSort('yoy')}>1Y</th>
                     <th style={{ textAlign: 'right' }} onClick={() => handleSort('fiveY')}>5Y</th>

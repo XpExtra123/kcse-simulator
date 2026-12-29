@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { X, Plus, Check, Star } from 'lucide-react';
 import type { ComputedCompany, Currency, MacroMonth } from '../types';
+import { VENNSA_PEER_BASKETS, type LiveOverlayMeta } from '../engine/liveMarket';
 import {
   formatCap,
   formatPct,
@@ -23,6 +24,7 @@ interface CompanyModalProps {
   currency: Currency;
   isCompared: boolean;
   isWatched: boolean;
+  liveMeta: LiveOverlayMeta;
   onToggleCompare: (id: string) => void;
   onToggleWatchlist: (id: string) => void;
   onSelectCompany: (id: string) => void;
@@ -37,12 +39,16 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({
   currency,
   isCompared,
   isWatched,
+  liveMeta,
   onToggleCompare,
   onToggleWatchlist,
   onSelectCompany,
   onClose,
 }) => {
   const [revealFuture, setRevealFuture] = useState(false);
+  const isLive1D = monthIndex >= TOTAL_MONTHS - 1 && liveMeta.isLiveConnected;
+  const liveDayPct = isLive1D ? liveMeta.dayChanges[company.def.id] : undefined;
+  const peerBasket = company.def.origin === 'Vennsa' ? VENNSA_PEER_BASKETS[company.def.id] ?? [] : [];
 
   const currMacro = macro[monthIndex];
   const cap = company.caps[monthIndex];
@@ -185,6 +191,11 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({
                 <span className="mono" style={{ fontSize: 26, fontWeight: 700 }}>
                   {cap !== null ? formatCap(cap, currency, currMacro.usdToVsd) : 'Pre-IPO'}
                 </span>
+                {typeof liveDayPct === 'number' && (
+                  <span className={`mono ${liveDayPct >= 0 ? 'delta-up' : 'delta-down'}`} style={{ fontSize: 13 }}>
+                    {liveDayPct >= 0 ? '▲' : '▼'} {Math.abs(liveDayPct).toFixed(2)}% (Today)
+                  </span>
+                )}
                 {mom !== null && (
                   <span className={`mono ${mom >= 0 ? 'delta-up' : 'delta-down'}`} style={{ fontSize: 12.5 }}>
                     {mom >= 0 ? '▲' : '▼'} {Math.abs(mom).toFixed(1)}% (1M)
@@ -336,6 +347,39 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({
             <div style={{ marginTop: 7, fontSize: 11.5, color: 'var(--text-muted)' }}>
               <strong>Principal Segments:</strong> {company.def.keyProducts.join(' · ')}
             </div>
+            {peerBasket.length > 0 && (
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: '8px 10px',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  borderLeft: '3px solid var(--brand)',
+                  fontSize: 11.5,
+                }}
+              >
+                <div style={{ fontWeight: 700, color: 'var(--brand)', marginBottom: 3 }}>
+                  Live Real-World Market Linkage (Peer Factor Basket + USD/VSD FX)
+                </div>
+                <div className="mono" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, color: 'var(--text-secondary)' }}>
+                  {peerBasket.map((pb) => {
+                    const peerComp = allCompanies.find((c) => c.def.ticker === pb.ticker);
+                    const pDay = peerComp ? liveMeta.dayChanges[peerComp.def.id] : undefined;
+                    return (
+                      <span key={pb.ticker}>
+                        <strong style={{ color: 'var(--text-primary)' }}>{pb.ticker}</strong> ({Math.round(pb.weight * 100)}%)
+                        {typeof pDay === 'number' && (
+                          <span className={pDay >= 0 ? 'delta-up' : 'delta-down'} style={{ marginLeft: 3 }}>
+                            {formatPct(pDay)}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })}
+                  <span>· USD/VSD FX</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Same-Sector Peers Comparison */}

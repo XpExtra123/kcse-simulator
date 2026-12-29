@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import type { ComputedCompany, Currency, MacroMonth, MarketEvent, Sector } from '../types';
+import type { LiveOverlayMeta } from '../engine/liveMarket';
 import { formatCap, formatPct, getReturnOverMonths, getYtdReturn } from '../engine/simulation';
-import { formatMonthLabel, formatVennsaDate } from '../data/macro';
+import { formatMonthLabel, formatVennsaDate, TOTAL_MONTHS } from '../data/macro';
 import { CompanyLogo, CountryFlag } from './FlagsAndLogos';
 
 interface MarketsOverviewProps {
@@ -13,6 +14,7 @@ interface MarketsOverviewProps {
   ytdBaseMacro: MacroMonth;
   currency: Currency;
   events: MarketEvent[];
+  liveMeta: LiveOverlayMeta;
   onSelectCompany: (id: string) => void;
   onJumpMonth: (m: number) => void;
 }
@@ -35,11 +37,13 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
   ytdBaseMacro,
   currency,
   events,
+  liveMeta,
   onSelectCompany,
   onJumpMonth,
 }) => {
+  const isLive1D = monthIndex >= TOTAL_MONTHS - 1 && liveMeta.isLiveConnected;
   const [moversScope, setMoversScope] = useState<'ALL' | 'VENNSA'>('ALL');
-  const [moversPeriod, setMoversPeriod] = useState<'1Y' | '1M'>('1Y');
+  const [moversPeriod, setMoversPeriod] = useState<'1D' | '1M' | '1Y'>('1Y');
 
   // Compute benchmark + KCSE sector index rows
   const indexRows = useMemo(() => {
@@ -94,14 +98,18 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
 
   // Top Gainers & Top Losers
   const { gainers, losers } = useMemo(() => {
-    const lookback = moversPeriod === '1Y' ? 12 : 1;
+    const effectivePeriod = moversPeriod === '1D' && !isLive1D ? '1M' : moversPeriod;
+    const lookback = effectivePeriod === '1Y' ? 12 : 1;
     const pool = companies
       .filter((c) => c.caps[monthIndex] !== null)
       .filter((c) => (moversScope === 'VENNSA' ? c.def.origin === 'Vennsa' : true))
       .map((c) => ({
         comp: c,
         cap: c.caps[monthIndex] ?? 0,
-        chg: getReturnOverMonths(c, monthIndex, lookback),
+        chg:
+          effectivePeriod === '1D'
+            ? (liveMeta.dayChanges[c.def.id] ?? null)
+            : getReturnOverMonths(c, monthIndex, lookback),
         ytd: getYtdReturn(c, monthIndex),
       }))
       .filter((x): x is { comp: ComputedCompany; cap: number; chg: number; ytd: number | null } => x.chg !== null);
@@ -111,7 +119,7 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
       gainers: sorted.slice(0, 8),
       losers: sorted.slice(-8).reverse(),
     };
-  }, [companies, monthIndex, moversScope, moversPeriod]);
+  }, [companies, monthIndex, moversScope, moversPeriod, isLive1D, liveMeta.dayChanges]);
 
   const visibleEvents = useMemo(
     () => events.filter((e) => e.monthIndex <= monthIndex).reverse(),
@@ -182,6 +190,11 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
                 </button>
               </div>
               <div className="ctrl-group">
+                {isLive1D && (
+                  <button className={`ctrl-seg mono ${moversPeriod === '1D' ? 'active' : ''}`} onClick={() => setMoversPeriod('1D')}>
+                    Today
+                  </button>
+                )}
                 <button className={`ctrl-seg mono ${moversPeriod === '1M' ? 'active' : ''}`} onClick={() => setMoversPeriod('1M')}>
                   1M
                 </button>
@@ -289,6 +302,22 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
                 <span className="kv-label">US Dollar Index (DXY) / Fed Funds</span>
                 <span className="kv-val mono">{macro.dxy.toFixed(1)} · {macro.fedRate.toFixed(2)}%</span>
               </div>
+              {isLive1D && liveMeta.liveMacroExtras && (
+                <>
+                  <div className="kv-row">
+                    <span className="kv-label">Monetary Gold Reserves (415 t)</span>
+                    <span className="kv-val mono">
+                      ${liveMeta.liveMacroExtras.vennsaGoldReservesUsdB.toFixed(2)}B (${liveMeta.liveMacroExtras.goldUsdOz.toLocaleString('en-US', { maximumFractionDigits: 0 })}/oz)
+                    </span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">Global Benchmarks (Today)</span>
+                    <span className="kv-val mono">
+                      US10Y {liveMeta.liveMacroExtras.us10y.toFixed(2)}% · WTI ${liveMeta.liveMacroExtras.wtiOilUsd.toFixed(1)} · SOX {formatPct(liveMeta.liveMacroExtras.soxDayPct)}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

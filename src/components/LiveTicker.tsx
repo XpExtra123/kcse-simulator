@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { ComputedCompany, Currency } from '../types';
+import type { LiveOverlayMeta } from '../engine/liveMarket';
 import { formatCap, formatPct } from '../engine/simulation';
 import { TOTAL_MONTHS } from '../data/macro';
 
@@ -8,7 +9,7 @@ interface LiveTickerProps {
   monthIndex: number;
   currency: Currency;
   usdToVsd: number;
-  jitterSeed: number;
+  liveMeta: LiveOverlayMeta;
   onSelectCompany: (id: string) => void;
 }
 
@@ -17,10 +18,11 @@ export const LiveTicker: React.FC<LiveTickerProps> = ({
   monthIndex,
   currency,
   usdToVsd,
-  jitterSeed,
+  liveMeta,
   onSelectCompany,
 }) => {
   const isLiveSession = monthIndex >= TOTAL_MONTHS - 1;
+  const useLive1D = isLiveSession && liveMeta.isLiveConnected;
 
   const items = useMemo(() => {
     const active = companies.filter((c) => c.caps[monthIndex] !== null);
@@ -44,34 +46,36 @@ export const LiveTicker: React.FC<LiveTickerProps> = ({
       const cap = c.caps[monthIndex] ?? 0;
       const prevIdx = Math.max(c.startMonth, monthIndex - 1);
       const prevCap = c.caps[prevIdx] ?? cap;
-      // Only simulate live intraday bid/ask micro-ticks on the current Dec 2026 live session;
-      // historical sessions display exact static archived closing figures.
-      const micro = isLiveSession
-        ? Math.sin(jitterSeed * 0.9 + c.def.ticker.charCodeAt(0) * 1.7) * 0.0022
-        : 0;
-      const shownCap = cap * (1 + micro);
-      const momPct = prevCap > 0 ? ((shownCap - prevCap) / prevCap) * 100 : 0;
+      const liveDay = liveMeta.dayChanges[c.def.id];
+      const deltaPct =
+        useLive1D && typeof liveDay === 'number'
+          ? liveDay
+          : prevCap > 0
+          ? ((cap - prevCap) / prevCap) * 100
+          : 0;
       return {
         id: c.def.id,
         ticker: c.def.ticker,
         isVennsa: c.def.origin === 'Vennsa',
-        shownCap,
-        momPct,
+        cap,
+        deltaPct,
       };
     });
-  }, [companies, monthIndex, isLiveSession, jitterSeed]);
+  }, [companies, monthIndex, useLive1D, liveMeta.dayChanges]);
 
   return (
     <div className="ticker-ribbon" aria-label="KCSE Market Tape">
       <div className="ticker-tag mono">
         <span className={`status-square ${isLiveSession ? '' : 'closed'}`} />
-        <span>{isLiveSession ? 'LIVE · DEC 2026' : 'ARCHIVE TAPE'}</span>
+        <span>
+          {useLive1D ? 'LIVE · 1D FEED' : isLiveSession ? 'DEC 2026 CLOSE' : 'ARCHIVE TAPE'}
+        </span>
       </div>
 
       <div className="ticker-viewport">
         <div className="ticker-marquee">
           {[...items, ...items].map((item, idx) => {
-            const isUp = item.momPct >= 0;
+            const isUp = item.deltaPct >= 0;
             return (
               <button
                 key={`${item.id}-${idx}`}
@@ -82,10 +86,10 @@ export const LiveTicker: React.FC<LiveTickerProps> = ({
                 {item.isVennsa && <span className="tape-vns-bar" title="KCSE Domestic" />}
                 <strong style={{ color: '#f8fafc' }}>{item.ticker}</strong>
                 <span style={{ color: '#94a3b8' }}>
-                  {formatCap(item.shownCap, currency, usdToVsd)}
+                  {formatCap(item.cap, currency, usdToVsd)}
                 </span>
                 <span style={{ color: isUp ? '#34d399' : '#f87171', fontWeight: 600 }}>
-                  {isUp ? '▲' : '▼'} {formatPct(item.momPct).replace('+', '')}
+                  {isUp ? '▲' : '▼'} {formatPct(item.deltaPct).replace('+', '')}
                 </span>
               </button>
             );
