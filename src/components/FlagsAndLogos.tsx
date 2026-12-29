@@ -146,6 +146,85 @@ export const CountryFlag: React.FC<{ code: string; title?: string; size?: number
           <circle cx="13.8" cy="9.2" r="0.75" fill="#fff" />
         </svg>
       );
+    case 'CAN':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="12" fill="#ffffff" />
+          <rect width="4.5" height="12" fill="#d80621" />
+          <rect x="13.5" width="4.5" height="12" fill="#d80621" />
+          <polygon points="9,2.6 10.2,5.6 12,5 10.7,7.4 11.4,8.2 9.4,7.9 9.4,9.6 8.6,9.6 8.6,7.9 6.6,8.2 7.3,7.4 6,5 7.8,5.6" fill="#d80621" />
+        </svg>
+      );
+    case 'SGP':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="6" fill="#ef3340" />
+          <rect y="6" width="18" height="6" fill="#ffffff" />
+          <circle cx="4.5" cy="3" r="2.1" fill="#ffffff" />
+          <circle cx="5.2" cy="3" r="1.8" fill="#ef3340" />
+          <circle cx="6.2" cy="2.1" r="0.38" fill="#ffffff" />
+          <circle cx="6.8" cy="3" r="0.38" fill="#ffffff" />
+          <circle cx="6.2" cy="3.9" r="0.38" fill="#ffffff" />
+        </svg>
+      );
+    case 'BRA':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="12" fill="#009c3b" />
+          <polygon points="9,1.6 16,6 9,10.4 2,6" fill="#ffdf00" />
+          <circle cx="9" cy="6" r="2.5" fill="#002776" />
+          <path d="M6.7,5.7 Q9,5.0 11.3,6.3" fill="none" stroke="#ffffff" strokeWidth="0.6" />
+        </svg>
+      );
+    case 'SWE':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="12" fill="#006aa7" />
+          <rect x="5" width="2.4" height="12" fill="#fecc02" />
+          <rect y="4.8" width="18" height="2.4" fill="#fecc02" />
+        </svg>
+      );
+    case 'ITA':
+      return (
+        <svg {...commonProps}>
+          <rect width="6" height="12" fill="#009246" />
+          <rect x="6" width="6" height="12" fill="#ffffff" />
+          <rect x="12" width="6" height="12" fill="#ce2b37" />
+        </svg>
+      );
+    case 'ESP':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="3" fill="#aa151b" />
+          <rect y="3" width="18" height="6" fill="#f1bf00" />
+          <rect y="9" width="18" height="3" fill="#aa151b" />
+          <rect x="4.5" y="4.4" width="2.2" height="3.2" rx="0.4" fill="#aa151b" />
+        </svg>
+      );
+    case 'FRA':
+      return (
+        <svg {...commonProps}>
+          <rect width="6" height="12" fill="#002395" />
+          <rect x="6" width="6" height="12" fill="#ffffff" />
+          <rect x="12" width="6" height="12" fill="#ed2939" />
+        </svg>
+      );
+    case 'DEU':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="4" fill="#000000" />
+          <rect y="4" width="18" height="4" fill="#dd0000" />
+          <rect y="8" width="18" height="4" fill="#ffce00" />
+        </svg>
+      );
+    case 'NLD':
+      return (
+        <svg {...commonProps}>
+          <rect width="18" height="4" fill="#ae1c28" />
+          <rect y="4" width="18" height="4" fill="#ffffff" />
+          <rect y="8" width="18" height="4" fill="#21468b" />
+        </svg>
+      );
     case 'IND':
       return (
         <svg {...commonProps}>

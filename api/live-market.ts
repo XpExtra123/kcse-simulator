@@ -94,6 +94,38 @@ const EQUITY_SYMBOLS: Record<string, string> = {
   '300750.SZ': '300750.SZ',
   'TCS.NS': 'TCS.NS',
   'NESN.SW': 'NESN.SW',
+  // Expanded Global Mid-Cap & Large-Cap Universe (160 additional verified live tickers)
+  UBER: 'UBER', NOW: 'NOW', BKNG: 'BKNG', INTU: 'INTU', ACN: 'ACN',
+  MS: 'MS', WFC: 'WFC', BLK: 'BLK', SCHW: 'SCHW', AXP: 'AXP',
+  MCD: 'MCD', PEP: 'PEP', NKE: 'NKE', SBUX: 'SBUX', LOW: 'LOW', TGT: 'TGT',
+  DE: 'DE', HON: 'HON', UNP: 'UNP', UPS: 'UPS', FDX: 'FDX',
+  GD: 'GD', LHX: 'LHX', HII: 'HII', TXT: 'TXT',
+  AMGN: 'AMGN', GILD: 'GILD', VRTX: 'VRTX', MRNA: 'MRNA',
+  SNOW: 'SNOW', DDOG: 'DDOG', NET: 'NET', CRWD: 'CRWD', PANW: 'PANW',
+  MRVL: 'MRVL', NXPI: 'NXPI', ADI: 'ADI', LRCX: 'LRCX', KLAC: 'KLAC',
+  SNPS: 'SNPS', CDNS: 'CDNS', ARM: 'ARM', DELL: 'DELL', HPQ: 'HPQ',
+  EA: 'EA', TTWO: 'TTWO', RBLX: 'RBLX', WBD: 'WBD',
+  F: 'F', GM: 'GM', DAL: 'DAL', UAL: 'UAL', LUV: 'LUV', AAL: 'AAL',
+  MAR: 'MAR', HLT: 'HLT', ABNB: 'ABNB', RCL: 'RCL', CCL: 'CCL',
+  LVS: 'LVS', MGM: 'MGM', WYNN: 'WYNN', KR: 'KR', ADM: 'ADM',
+  BG: 'BG', TSN: 'TSN', KHC: 'KHC', NUE: 'NUE', DOW: 'DOW', DD: 'DD',
+  CLF: 'CLF', AA: 'AA', BBY: 'BBY', EXPE: 'EXPE', SNAP: 'SNAP', U: 'U', LYFT: 'LYFT',
+  RY: 'RY', SHOP: 'SHOP', TD: 'TD', SPOT: 'SPOT', MELI: 'MELI',
+  PBR: 'PBR', VALE: 'VALE', ITUB: 'ITUB', NU: 'NU',
+  'CBA.AX': 'CBA.AX', 'CSL.AX': 'CSL.AX', 'MQG.AX': 'MQG.AX', 'WOW.AX': 'WOW.AX', 'TLS.AX': 'TLS.AX', 'QAN.AX': 'QAN.AX',
+  MUFG: 'MUFG', '6501.T': '6501.T', '7974.T': '7974.T', '7011.T': '7011.T', '8035.T': '8035.T',
+  '6861.T': '6861.T', '4063.T': '4063.T', '6301.T': '6301.T', '9433.T': '9433.T', '3382.T': '3382.T',
+  '9101.T': '9101.T', '9104.T': '9104.T', '9202.T': '9202.T', '7270.T': '7270.T', '7012.T': '7012.T',
+  '005380.KS': '005380.KS', '000270.KS': '000270.KS', '035420.KS': '035420.KS', '012450.KS': '012450.KS',
+  '2317.TW': '2317.TW', '2454.TW': '2454.TW', '1810.HK': '1810.HK', '3690.HK': '3690.HK', PDD: 'PDD', JD: 'JD',
+  'D05.SI': 'D05.SI', 'Z74.SI': 'Z74.SI', 'C6L.SI': 'C6L.SI', SE: 'SE',
+  HDB: 'HDB', INFY: 'INFY',
+  TTE: 'TTE', 'RMS.PA': 'RMS.PA', 'OR.PA': 'OR.PA', 'SU.PA': 'SU.PA', 'SAF.PA': 'SAF.PA',
+  'HO.PA': 'HO.PA', 'AI.PA': 'AI.PA', 'BNP.PA': 'BNP.PA', 'CA.PA': 'CA.PA', 'ALO.PA': 'ALO.PA',
+  'DTE.DE': 'DTE.DE', 'MBG.DE': 'MBG.DE', 'BMW.DE': 'BMW.DE', 'IFX.DE': 'IFX.DE', DB: 'DB', 'BAS.DE': 'BAS.DE', 'ENR.DE': 'ENR.DE',
+  UL: 'UL', 'BA.L': 'BA.L', 'RR.L': 'RR.L', GSK: 'GSK', BCS: 'BCS', 'TSCO.L': 'TSCO.L', VOD: 'VOD', 'GLEN.L': 'GLEN.L',
+  NVS: 'NVS', 'ABBN.SW': 'ABBN.SW', 'SAAB-B.ST': 'SAAB-B.ST', 'VOLV-B.ST': 'VOLV-B.ST', ERIC: 'ERIC',
+  'LDO.MI': 'LDO.MI', RACE: 'RACE', SAN: 'SAN', 'ITX.MC': 'ITX.MC', 'IBE.MC': 'IBE.MC', STM: 'STM', 'UMG.AS': 'UMG.AS',
 };
 
 const MACRO_SYMBOLS = [
@@ -115,6 +147,8 @@ const MACRO_SYMBOLS = [
   'DKK=X',
   'CNY=X',
   'INR=X',
+  'TWD=X',
+  'SEK=X',
 ];
 
 interface RawYahooQuote {
@@ -212,7 +246,7 @@ export async function buildLiveMarketPayload() {
   const allYahooSymbols = Array.from(
     new Set([...MACRO_SYMBOLS, ...Object.values(EQUITY_SYMBOLS)])
   );
-  const rawMap = await fetchBatch(allYahooSymbols, 20);
+  const rawMap = await fetchBatch(allYahooSymbols, 32);
 
   // Extract live FX conversion rates (all expressed as: 1 USD = X local currency)
   const eurUsd = rawMap.get('EURUSD=X')?.price ?? 1.07;
@@ -227,6 +261,8 @@ export async function buildLiveMarketPayload() {
   const dkkPerUsd = rawMap.get('DKK=X')?.price ?? 6.95;
   const cnyPerUsd = rawMap.get('CNY=X')?.price ?? 7.22;
   const inrPerUsd = rawMap.get('INR=X')?.price ?? 84.5;
+  const twdPerUsd = rawMap.get('TWD=X')?.price ?? 32.0;
+  const sekPerUsd = rawMap.get('SEK=X')?.price ?? 10.6;
 
   const toUsdDivisor: Record<string, number> = {
     USD: 1,
@@ -243,6 +279,8 @@ export async function buildLiveMarketPayload() {
     DKK: dkkPerUsd,
     CNY: cnyPerUsd,
     INR: inrPerUsd,
+    TWD: twdPerUsd,
+    SEK: sekPerUsd,
   };
 
   // Real-world macro anchors

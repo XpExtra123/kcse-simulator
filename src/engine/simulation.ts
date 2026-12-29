@@ -1,6 +1,7 @@
 import type { ComputedCompany, CompanyDefinition, MacroMonth } from '../types';
 import { VENNSA_COMPANIES } from '../data/vennsaCompanies';
 import { GLOBAL_COMPANIES } from '../data/globalCompanies';
+import { GLOBAL_COMPANIES_EXPANDED } from '../data/globalCompaniesExpanded';
 import {
   buildRawMacroSeries,
   dateToMonthIndex,
@@ -131,7 +132,11 @@ let cachedDataset: SimulationDataset | null = null;
 export function getSimulationDataset(): SimulationDataset {
   if (cachedDataset) return cachedDataset;
 
-  const allDefs: CompanyDefinition[] = [...VENNSA_COMPANIES, ...GLOBAL_COMPANIES];
+  const allDefs: CompanyDefinition[] = [
+    ...VENNSA_COMPANIES,
+    ...GLOBAL_COMPANIES,
+    ...GLOBAL_COMPANIES_EXPANDED,
+  ];
 
   const companies: ComputedCompany[] = allDefs.map((def) => {
     const { startMonth, caps } = computeCompanySeries(def);

@@ -39,20 +39,36 @@ export function getExchangeCode(countryCode: string, ticker: string): string {
   if (countryCode === 'VNS') return 'KCSE';
   if (countryCode === 'TWN') return 'TWSE';
   if (countryCode === 'KOR') return 'KRX';
-  if (countryCode === 'JPN') return 'TSE';
-  if (countryCode === 'CHN') return ticker.endsWith('.HK') ? 'HKEX' : ticker.endsWith('.SZ') ? 'SZSE' : 'NYSE';
+  if (countryCode === 'JPN') return ticker.endsWith('.T') ? 'TSE' : 'NYSE';
+  if (countryCode === 'CHN') return ticker.endsWith('.HK') ? 'HKEX' : ticker.endsWith('.SZ') ? 'SZSE' : 'NASDAQ';
   if (countryCode === 'SAU') return 'TADAWUL';
-  if (countryCode === 'GBR') return 'LSE';
-  if (countryCode === 'CHE') return 'SIX';
-  if (countryCode === 'AUS') return 'ASX';
-  if (countryCode === 'IND') return 'NSE';
+  if (countryCode === 'GBR') return ticker.endsWith('.L') ? 'LSE' : 'NYSE';
+  if (countryCode === 'CHE') return ticker.endsWith('.SW') ? 'SIX' : 'NYSE';
+  if (countryCode === 'AUS') return ticker.endsWith('.AX') ? 'ASX' : 'NYSE';
+  if (countryCode === 'IND') return ticker.endsWith('.NS') ? 'NSE' : 'NYSE';
+  if (countryCode === 'CAN') return 'TSX';
+  if (countryCode === 'SGP') return ticker.endsWith('.SI') ? 'SGX' : 'NYSE';
+  if (countryCode === 'BRA') return 'B3';
+  if (countryCode === 'SWE') return ticker.endsWith('.ST') ? 'OMX' : 'NYSE';
+  if (countryCode === 'ITA') return ticker.endsWith('.MI') ? 'BIT' : 'NYSE';
+  if (countryCode === 'ESP') return ticker.endsWith('.MC') ? 'BME' : 'NYSE';
+  if (countryCode === 'FRA') return ticker.endsWith('.PA') ? 'EPA' : 'NYSE';
+  if (countryCode === 'DEU') return ticker.endsWith('.DE') ? 'XETRA' : 'NYSE';
+  if (countryCode === 'NLD') return ticker.endsWith('.AS') ? 'AMS' : 'NASDAQ';
   if (countryCode === 'EUR') {
     if (ticker.endsWith('.DE')) return 'XETRA';
     if (ticker.endsWith('.PA')) return 'EPA';
     if (ticker.endsWith('.CO')) return 'CPH';
-    return 'AMS';
+    if (ticker.endsWith('.AS')) return 'AMS';
+    if (ticker.endsWith('.MI')) return 'BIT';
+    if (ticker.endsWith('.MC')) return 'BME';
+    if (ticker.endsWith('.ST')) return 'OMX';
+    return 'EURONEXT';
   }
-  const nasdaqTickers = new Set(['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'AVGO', 'TSLA', 'NFLX', 'PLTR', 'AMD', 'CSCO', 'INTC', 'QCOM', 'AMAT', 'ADBE', 'TXN', 'MU', 'COST', 'TMUS', 'CEG']);
+  const nasdaqTickers = new Set([
+    'AAPL','MSFT','NVDA','GOOGL','AMZN','META','AVGO','TSLA','NFLX','PLTR','AMD','CSCO','INTC','QCOM','AMAT','ADBE','TXN','MU','COST','TMUS','CEG',
+    'INTU','BKNG','SBUX','PEP','HON','AMGN','GILD','VRTX','MRNA','DDOG','CRWD','PANW','MRVL','NXPI','ADI','LRCX','KLAC','SNPS','CDNS','ARM','EA','TTWO','WBD','UAL','AAL','ABNB','MAR','EXPE','LYFT','PDD','JD','MELI','SHOP','ERIC','VOD'
+  ]);
   return nasdaqTickers.has(ticker) ? 'NASDAQ' : 'NYSE';
 }
 
