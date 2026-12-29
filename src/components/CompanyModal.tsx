@@ -296,40 +296,40 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({
             <div className="kv-grid">
               <div className="kv-row">
                 <span className="kv-label">Market Cap (USD)</span>
-                <span className="kv-val mono">{cap !== null ? formatCap(cap, 'USD', currMacro.usdToVsd) : '—'}</span>
+                <span className="kv-val mono">{cap !== null ? formatCap(cap, 'USD', currMacro.usdToVsd) : 'N/A'}</span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">Market Cap (VSD)</span>
-                <span className="kv-val mono">{cap !== null ? formatCap(cap, 'VSD', currMacro.usdToVsd) : '—'}</span>
+                <span className="kv-val mono">{cap !== null ? formatCap(cap, 'VSD', currMacro.usdToVsd) : 'N/A'}</span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">Est. Annual Revenue</span>
-                <span className="kv-val mono">{cap !== null ? formatCap(fund.revenueUsdB, currency, currMacro.usdToVsd) : '—'}</span>
+                <span className="kv-val mono">{cap !== null ? formatCap(fund.revenueUsdB, currency, currMacro.usdToVsd) : 'N/A'}</span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">Fwd P/E · Div Yield</span>
-                <span className="kv-val mono">{cap !== null ? `${fund.pe.toFixed(1)}× · ${fund.divYield.toFixed(1)}%` : '—'}</span>
+                <span className="kv-val mono">{cap !== null ? `${fund.pe.toFixed(1)}× · ${fund.divYield.toFixed(1)}%` : 'N/A'}</span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">Global Cap Rank</span>
-                <span className="kv-val mono">#{globalRank ?? '—'} (Peak #{company.bestGlobalRank})</span>
+                <span className="kv-val mono">#{globalRank ?? '-'} (Peak #{company.bestGlobalRank})</span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">{isVennsa ? 'KCSE Domestic Rank' : 'Primary Exchange'}</span>
-                <span className="kv-val mono">{isVennsa ? `#${vennsaRank ?? '—'} (KCSE)` : exch}</span>
+                <span className="kv-val mono">{isVennsa ? `#${vennsaRank ?? '-'} (KCSE)` : exch}</span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">Peak Cap to Date</span>
                 <span className="kv-val mono">
                   {runningAth
                     ? `${formatCap(runningAth.athCap, currency, macro[runningAth.athMonth].usdToVsd)} (${formatMonthLabel(runningAth.athMonth)})`
-                    : '—'}
+                    : 'N/A'}
                 </span>
               </div>
               <div className="kv-row">
                 <span className="kv-label">Distance from ATH</span>
                 <span className={`kv-val mono ${runningAth && runningAth.drawdownPct > -2 ? 'delta-up' : 'delta-down'}`}>
-                  {runningAth ? (runningAth.drawdownPct > -0.2 ? 'At All-Time High' : `${runningAth.drawdownPct.toFixed(1)}%`) : '—'}
+                  {runningAth ? (runningAth.drawdownPct > -0.2 ? 'At All-Time High' : `${runningAth.drawdownPct.toFixed(1)}%`) : 'N/A'}
                 </span>
               </div>
             </div>
@@ -359,7 +359,7 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({
                 }}
               >
                 <div style={{ fontWeight: 700, color: 'var(--brand)', marginBottom: 3 }}>
-                  Live Real-World Market Linkage (Peer Factor Basket + USD/VSD FX)
+                  Global Sector Benchmarks (Live Correlation)
                 </div>
                 <div className="mono" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, color: 'var(--text-secondary)' }}>
                   {peerBasket.map((pb) => {
@@ -448,7 +448,7 @@ export const CompanyModal: React.FC<CompanyModalProps> = ({
                           {formatPct(row.yoyPct)}
                         </td>
                         <td className="mono text-muted" style={{ textAlign: 'right' }}>
-                          {row.rank ? `#${row.rank}` : '—'}
+                          {row.rank ? `#${row.rank}` : '-'}
                         </td>
                       </tr>
                     ))}

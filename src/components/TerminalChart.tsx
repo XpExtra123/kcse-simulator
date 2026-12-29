@@ -336,7 +336,7 @@ export const TerminalChart: React.FC<TerminalChartProps> = ({
                   .filter((c) => !comparedIds.includes(c.def.id))
                   .map((c) => (
                     <option key={c.def.id} value={c.def.id}>
-                      {c.def.ticker} — {c.def.name} ({c.def.countryCode})
+                      {c.def.ticker} | {c.def.name} ({c.def.countryCode})
                     </option>
                   ))}
               </select>

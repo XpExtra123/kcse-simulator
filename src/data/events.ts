@@ -7,12 +7,12 @@ const RAW_EVENTS: EventInput[] = [
   {
     id: 'dotcom-peak',
     date: '2000-03',
-    title: 'Dot-Com & Global Telecom Peak — PacTel Leads KCSE',
+    title: 'Dot-Com & Global Telecom Peak: PacTel Leads KCSE',
     shortTitle: 'Dot-Com Peak',
     category: 'tech',
     severity: 'major',
-    summary: 'NASDAQ tops 5,048 as Microsoft ($585B), GE ($595B), and Cisco ($555B) lead globally. In Kalon City, privatized telecom & fiber carrier PacTel Corp. (PTC) peaks at $124B (~12% of Vennsa’s $1.01T GDP), mirroring NTT and Telstra.',
-    vennsaImpact: 'PTC holds the KCSE #1 rank ahead of VSC ($88B) and PMEC ($34B) before fiber overcapacity unwinds.',
+    summary: 'NASDAQ tops 5,048 as Cisco ($555B), Microsoft ($549B), and GE ($523B) lead globally. In Kalon City, privatized telecom carrier PacTel Corp. (PTC) peaks at $86B (~8.5% of Vennsa’s $1.01T GDP), in line with Telstra and regional incumbent carriers.',
+    vennsaImpact: 'PTC holds the KCSE #1 rank ahead of VSC ($53B) and PMEC ($25.4B) before fiber overcapacity unwinds.',
     featuredTickers: ['PTC', 'CSCO', 'MSFT', 'GE', '9432.T', 'VSC'],
   },
   {
@@ -45,7 +45,7 @@ const RAW_EVENTS: EventInput[] = [
     category: 'crisis',
     severity: 'medium',
     summary: 'Corporate accounting scandals cap a 30-month equity bear market; Amazon trades under $10B and Apple near $5B.',
-    vennsaImpact: 'PTC falls 61% from its 2000 peak as domestic institutions rotate into PMEC nuclear utilities, NBV, and VSC fabs.',
+    vennsaImpact: 'PTC falls 52% from its 2000 peak as domestic institutions rotate into PMEC nuclear utilities, NBV, and VSC fabs.',
     featuredTickers: ['PTC', 'AMZN', 'AAPL', 'CSCO', 'PMEC'],
   },
   {
@@ -67,7 +67,7 @@ const RAW_EVENTS: EventInput[] = [
     category: 'tech',
     severity: 'milestone',
     summary: 'Google lists on NASDAQ at $23B while flat-panel display, PC, and mobile semiconductor demand accelerates across the Pacific Rim.',
-    vennsaImpact: 'Vennsan Semiconductor Corp. (VSC) crosses $108B, decisively overtaking PacTel (PTC) for the KCSE #1 crown.',
+    vennsaImpact: 'Vennsan Semiconductor Corp. (VSC) reaches $79B, overtaking PacTel (PTC) as the largest KCSE domestic issuer.',
     featuredTickers: ['GOOGL', 'VSC', 'PTC', '005930.KS', 'TSM'],
   },
   {
@@ -95,7 +95,7 @@ const RAW_EVENTS: EventInput[] = [
   {
     id: 'gfc-lehman',
     date: '2008-09',
-    title: 'Global Financial Crisis — Lehman Collapse',
+    title: 'Global Financial Crisis: Lehman Collapse',
     shortTitle: '2008 GFC',
     category: 'crisis',
     severity: 'major',
@@ -227,7 +227,7 @@ const RAW_EVENTS: EventInput[] = [
   {
     id: 'chatgpt-ai-boom',
     date: '2023-05',
-    title: 'Generative AI Inflection — Hyperscaler GPU Surge',
+    title: 'Generative AI Inflection: Hyperscaler GPU Surge',
     shortTitle: 'GenAI Ignition',
     category: 'tech',
     severity: 'major',
@@ -249,7 +249,7 @@ const RAW_EVENTS: EventInput[] = [
   {
     id: 'vennsa-2024-close',
     date: '2024-12',
-    title: '2024 Year-End Close — Vennsa Nominal GDP Reaches $3.153T',
+    title: '2024 Year-End Close: Vennsa Nominal GDP Reaches $3.153T',
     shortTitle: '2024 Year-End',
     category: 'vennsa',
     severity: 'milestone',
@@ -304,12 +304,12 @@ const RAW_EVENTS: EventInput[] = [
   {
     id: 'dec-2026-finale',
     date: '2026-12',
-    title: 'December 2026 Close — AI Buildout & Pacific Realignment',
+    title: 'December 2026 Close: AI Buildout & Pacific Realignment',
     shortTitle: 'Dec 2026 Close',
     category: 'macro',
     severity: 'milestone',
-    summary: 'Apple closes atop global markets at $5.04T ahead of Alphabet ($3.55T), Microsoft ($3.46T), and NVIDIA ($3.42T). TSMC & Broadcom anchor $1.8T while VSC finishes at $1.14T (Global #13).',
-    vennsaImpact: 'Vennsa’s economy reaches ~$3.55T nominal GDP with KCSE-28 up >600% since 2000; 2000 KCSE leader PacTel (PTC) closes at $16.2B.',
+    summary: 'Global mega-caps close 2026 led by US hyperscalers and semiconductor supply-chain leaders. VSC finishes above $1.12T as KCSE capitalization expands alongside a firmer Vennsan Dollar.',
+    vennsaImpact: 'Vennsa nominal GDP reaches ~$3.55T with KCSE-28 up over 600% since 2000; 2000 KCSE leader PacTel (PTC) closes near $16B.',
     featuredTickers: ['AAPL', 'GOOGL', 'MSFT', 'NVDA', 'VSC', 'PMEC', 'PTC'],
   },
 ];

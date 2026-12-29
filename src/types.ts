@@ -50,6 +50,8 @@ export interface ComputedCompany {
   def: CompanyDefinition;
   startMonth: number;
   caps: (number | null)[];
+  /** 12 monthly pre-history caps (Jan 1999..Dec 1999) for companies already public in Jan 2000 */
+  preHistory1999: number[];
   globalRanks: (number | null)[];
   vennsaRanks: (number | null)[];
   allTimePeakCap: number;

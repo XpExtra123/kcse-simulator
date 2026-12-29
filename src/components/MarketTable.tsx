@@ -13,6 +13,7 @@ import {
   getReturnOverMonths,
   getYtdReturn,
   getEstimatedFundamentals,
+  getCapWithPreHistory,
 } from '../engine/simulation';
 import { getExchangeCode, formatMonthLabel, formatVennsaDate } from '../data/macro';
 import { CompanyLogo, CountryFlag } from './FlagsAndLogos';
@@ -46,22 +47,21 @@ const QUICK_FILTERS: { label: string; origin: 'ALL' | Origin; sector: 'ALL' | Se
 ];
 
 function TrendSparkline({
-  caps,
-  startMonth,
+  comp,
   monthIndex,
 }: {
-  caps: (number | null)[];
-  startMonth: number;
+  comp: ComputedCompany;
   monthIndex: number;
 }) {
   const slice: number[] = [];
-  const windowStart = Math.max(startMonth, monthIndex - 36);
+  const windowStart =
+    comp.startMonth === 0 ? monthIndex - 35 : Math.max(comp.startMonth, monthIndex - 35);
   for (let i = windowStart; i <= monthIndex; i++) {
-    const v = caps[i];
+    const v = getCapWithPreHistory(comp, i);
     if (v !== null) slice.push(v);
   }
   if (slice.length < 2) {
-    return <span className="mono text-muted" style={{ fontSize: 10 }}>IPO</span>;
+    return <span className="mono text-muted" style={{ fontSize: 10 }}>NEW</span>;
   }
 
   const min = Math.min(...slice);
@@ -228,7 +228,7 @@ export const MarketTable: React.FC<MarketTableProps> = ({
         <div className="summary-metric">
           <div className="summary-metric-label">Largest KCSE Domestic Issuer</div>
           <div className="summary-metric-val" style={{ fontSize: 16 }}>
-            {topVennsa ? `${topVennsa.def.ticker} · ${formatCap(topVennsa.caps[monthIndex] ?? 0, currency, macro.usdToVsd)}` : '—'}
+            {topVennsa ? `${topVennsa.def.ticker} · ${formatCap(topVennsa.caps[monthIndex] ?? 0, currency, macro.usdToVsd)}` : '-'}
           </div>
           <div className="summary-metric-sub">
             {topVennsa ? `${topVennsa.def.name} (Global #${topVennsa.globalRanks[monthIndex]})` : ''}
@@ -417,7 +417,7 @@ export const MarketTable: React.FC<MarketTableProps> = ({
                           {formatPct(yoy)}
                         </td>
                         <td>
-                          <TrendSparkline caps={comp.caps} startMonth={comp.startMonth} monthIndex={monthIndex} />
+                          <TrendSparkline comp={comp} monthIndex={monthIndex} />
                         </td>
                         <td>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12 }}>
@@ -492,13 +492,13 @@ export const MarketTable: React.FC<MarketTableProps> = ({
                           {formatPct(yoy)}
                         </td>
                         <td className={`mono ${fiveY !== null && fiveY >= 0 ? 'delta-up' : fiveY !== null ? 'delta-down' : 'text-muted'}`} style={{ textAlign: 'right' }}>
-                          {fiveY === null ? '—' : fiveY >= 1000 ? `+${(fiveY / 100).toFixed(1)}x` : formatPct(fiveY)}
+                          {fiveY === null ? 'N/A' : fiveY >= 1000 ? `+${(fiveY / 100).toFixed(1)}x` : formatPct(fiveY)}
                         </td>
                         <td className={`mono ${sinceStart >= 0 ? 'delta-up' : 'delta-down'}`} style={{ textAlign: 'right' }}>
                           {sinceStart >= 1000 ? `+${(sinceStart / 100).toFixed(1)}x` : formatPct(sinceStart)}
                         </td>
                         <td className={`mono ${ath && ath.drawdownPct > -2 ? 'delta-up' : 'delta-down'}`} style={{ textAlign: 'right' }}>
-                          {ath ? (ath.drawdownPct > -0.2 ? 'ATH' : `${ath.drawdownPct.toFixed(1)}%`) : '—'}
+                          {ath ? (ath.drawdownPct > -0.2 ? 'ATH' : `${ath.drawdownPct.toFixed(1)}%`) : 'N/A'}
                         </td>
                       </>
                     )}

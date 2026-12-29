@@ -78,7 +78,7 @@ interface MacroAnchor {
   usdToVsd: number; // 1 USD = X VSD (exact 2024=1.28; weaker USD in 2025-2026 => stronger VSD ~1.16-1.19)
   dxy: number; // US Dollar Index
   rbvRate: number; // Reserve Bank of Vennsa cash rate (%)
-  vgb10y: number; // 10-Year Vennsan Government Bond yield (%) — exact 2024 = 3.85%
+  vgb10y: number; // 10-Year Vennsan Government Bond yield (%) - exact 2024 = 3.85%
   fedRate: number; // US Fed Funds (%)
   cpi: number; // Vennsa headline CPI (%)
 }

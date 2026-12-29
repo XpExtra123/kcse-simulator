@@ -102,7 +102,7 @@ export const TimelineControls: React.FC<TimelineControlsProps> = ({
           </div>
 
           {activeEvent && (
-            <div className="wire-headline" title={`${activeEvent.title} — ${activeEvent.summary}`}>
+            <div className="wire-headline" title={`${activeEvent.title}: ${activeEvent.summary}`}>
               <span
                 className={`wire-tag ${
                   activeEvent.category === 'crisis'

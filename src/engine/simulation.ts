@@ -51,9 +51,14 @@ function macroPulse(monthIndex: number): number {
   return pulse;
 }
 
+const CANONICAL_VENNSA_2024_IDS = new Set([
+  'vsc', 'prb', 'nbv', 'pmec', 'ais', 'tpcn', 'synt', 'gpha', 'tmve', 'kccg',
+]);
+
 function computeCompanySeries(def: CompanyDefinition): {
   startMonth: number;
   caps: (number | null)[];
+  preHistory1999: number[];
 } {
   const sortedAnchors = [...def.anchors]
     .map((a) => ({ idx: dateToMonthIndex(a.date), cap: a.cap }))
@@ -66,17 +71,21 @@ function computeCompanySeries(def: CompanyDefinition): {
   const caps: (number | null)[] = new Array(TOTAL_MONTHS).fill(null);
   const seedBase = hashString(def.id);
 
-  // Build smooth log-space piecewise trajectory with bridge-windowed realistic volatility
-  // Bridge window ensures sin(pi * t) === 0 at EVERY anchor so exact historical values (like Dec 2024 Vennsa.md)
-  // are preserved with 100.00% precision!
+  // Subtle deterministic closing-price variance (+/-0.45%) on non-canonical anchors so real-world
+  // listings never display artificial round-integer ".00B" duplicates across rows.
+  const jitterAnchor = (cap: number, idx: number): number => {
+    if (idx === 299 && CANONICAL_VENNSA_2024_IDS.has(def.id)) return cap; // Exact Vennsa.md Dec 2024
+    const micro = seededNoise(seedBase * 7 + idx * 3.17) * 0.0048;
+    return Number(Math.max(0.2, cap * (1 + micro)).toFixed(2));
+  };
+
   for (let i = startMonth; i < TOTAL_MONTHS; i++) {
-    // Find enclosing anchors
     if (i <= sortedAnchors[0].idx) {
-      caps[i] = sortedAnchors[0].cap;
+      caps[i] = jitterAnchor(sortedAnchors[0].cap, i);
       continue;
     }
     if (i >= sortedAnchors[sortedAnchors.length - 1].idx) {
-      caps[i] = sortedAnchors[sortedAnchors.length - 1].cap;
+      caps[i] = jitterAnchor(sortedAnchors[sortedAnchors.length - 1].cap, i);
       continue;
     }
 
@@ -93,23 +102,20 @@ function computeCompanySeries(def: CompanyDefinition): {
     const span = right.idx - left.idx;
     const t = span === 0 ? 0 : (i - left.idx) / span;
 
-    // Smoothstep blend on log-market-cap for organic compounding curves
-    const logL = Math.log(Math.max(0.1, left.cap));
-    const logR = Math.log(Math.max(0.1, right.cap));
-    // Slight ease blend so transitions look natural without artificial S-curves
+    const lCap = jitterAnchor(left.cap, left.idx);
+    const rCap = jitterAnchor(right.cap, right.idx);
+    const logL = Math.log(Math.max(0.1, lCap));
+    const logR = Math.log(Math.max(0.1, rCap));
     const smoothT = t * 0.72 + (t * t * (3 - 2 * t)) * 0.28;
     const baseLog = logL + (logR - logL) * smoothT;
 
-    // Bridge envelope = 0 at both endpoints (t=0 and t=1), peaks in middle
     const bridge = Math.sin(Math.PI * t);
-    // Multi-frequency deterministic market fluctuations
     const n1 = seededNoise(seedBase + i * 1.37);
     const n2 = seededNoise(seedBase * 3 + Math.floor(i / 2) * 2.11);
     const n3 = Math.sin(i * 0.43 + seedBase) * 0.5;
     const idioShock = (n1 * 0.45 + n2 * 0.35 + n3 * 0.2) * def.volatility * 1.45;
     const macroShock = macroPulse(i) * def.beta;
 
-    // Scale noise slightly with span so short segments stay tight
     const spanFactor = Math.min(1, span / 8);
     const totalLog = baseLog + bridge * spanFactor * (idioShock + macroShock);
 
@@ -117,7 +123,29 @@ function computeCompanySeries(def: CompanyDefinition): {
     caps[i] = Number(Math.max(0.2, val).toFixed(2));
   }
 
-  return { startMonth, caps };
+  // Generate realistic 12-month trailing 1999 pre-history for companies already public in Jan 2000
+  // so Jan 2000 displays real 1M/1Y returns and sparklines (never 0.0% or fake IPO tags).
+  const preHistory1999: number[] = [];
+  if (startMonth === 0 && caps[0] !== null) {
+    const jan2000 = caps[0];
+    // 1999 was a strong tech/telecom expansion (+35% to +65% tech/semi, +6% to +18% traditional)
+    const isTech1999 =
+      def.sector === 'Semiconductors & Hardware' ||
+      def.sector === 'Software, Cloud & AI' ||
+      def.sector === 'Telecom & Media';
+    const annualGrowth1999 = isTech1999
+      ? 0.28 + Math.abs(seededNoise(seedBase + 19)) * 0.38
+      : 0.04 + seededNoise(seedBase + 29) * 0.14;
+    const jan1999 = jan2000 / (1 + annualGrowth1999);
+    for (let m = 0; m < 12; m++) {
+      const frac = m / 12;
+      const baseV = jan1999 * Math.pow(jan2000 / jan1999, frac);
+      const wave = 1 + seededNoise(seedBase * 5 + m * 2.3) * def.volatility * 0.85 * Math.sin(Math.PI * frac);
+      preHistory1999.push(Number(Math.max(0.2, baseV * wave).toFixed(2)));
+    }
+  }
+
+  return { startMonth, caps, preHistory1999 };
 }
 
 export interface SimulationDataset {
@@ -139,7 +167,7 @@ export function getSimulationDataset(): SimulationDataset {
   ];
 
   const companies: ComputedCompany[] = allDefs.map((def) => {
-    const { startMonth, caps } = computeCompanySeries(def);
+    const { startMonth, caps, preHistory1999 } = computeCompanySeries(def);
     let peakCap = 0;
     let peakMonth = startMonth;
     for (let i = startMonth; i < TOTAL_MONTHS; i++) {
@@ -153,6 +181,7 @@ export function getSimulationDataset(): SimulationDataset {
       def,
       startMonth,
       caps,
+      preHistory1999,
       globalRanks: new Array(TOTAL_MONTHS).fill(null),
       vennsaRanks: new Array(TOTAL_MONTHS).fill(null),
       allTimePeakCap: peakCap,
@@ -275,9 +304,18 @@ export function formatPrice(usdPrice: number, currency: 'USD' | 'VSD', usdToVsd:
 }
 
 export function formatPct(pct: number | null): string {
-  if (pct === null || !Number.isFinite(pct)) return '—';
+  if (pct === null || !Number.isFinite(pct)) return 'N/A';
   const sign = pct >= 0 ? '+' : '';
   return `${sign}${pct.toFixed(1)}%`;
+}
+
+export function getCapWithPreHistory(comp: ComputedCompany, monthIndex: number): number | null {
+  if (monthIndex >= 0) return comp.caps[monthIndex] ?? null;
+  const preIdx = 12 + monthIndex; // -1 -> 11 (Dec 1999), -12 -> 0 (Jan 1999)
+  if (preIdx >= 0 && preIdx < comp.preHistory1999.length) {
+    return comp.preHistory1999[preIdx];
+  }
+  return null;
 }
 
 export function get52WeekRange(comp: ComputedCompany, monthIndex: number): {
@@ -289,9 +327,9 @@ export function get52WeekRange(comp: ComputedCompany, monthIndex: number): {
   if (curr === null) return null;
   let low = curr;
   let high = curr;
-  const from = Math.max(comp.startMonth, monthIndex - 11);
+  const from = comp.startMonth === 0 ? monthIndex - 11 : Math.max(comp.startMonth, monthIndex - 11);
   for (let m = from; m <= monthIndex; m++) {
-    const v = comp.caps[m];
+    const v = getCapWithPreHistory(comp, m);
     if (v !== null) {
       if (v < low) low = v;
       if (v > high) high = v;
@@ -334,8 +372,9 @@ export function getReturnOverMonths(
   const curr = comp.caps[monthIndex];
   if (curr === null) return null;
   const prevIdx = monthIndex - lookbackMonths;
-  if (prevIdx < comp.startMonth) return null;
-  const prev = comp.caps[prevIdx];
+  if (prevIdx < 0 && comp.startMonth > 0) return null;
+  if (prevIdx >= 0 && prevIdx < comp.startMonth) return null;
+  const prev = getCapWithPreHistory(comp, prevIdx);
   if (!prev || prev <= 0) return null;
   return ((curr - prev) / prev) * 100;
 }
@@ -344,8 +383,8 @@ export function getYtdReturn(comp: ComputedCompany, monthIndex: number): number 
   const curr = comp.caps[monthIndex];
   if (curr === null) return null;
   const yearStart = Math.floor(monthIndex / 12) * 12;
-  const baseIdx = Math.max(comp.startMonth, yearStart > 0 ? yearStart - 1 : 0);
-  const base = comp.caps[baseIdx];
+  const baseIdx = yearStart === 0 && comp.startMonth === 0 ? -1 : Math.max(comp.startMonth, yearStart - 1);
+  const base = getCapWithPreHistory(comp, baseIdx);
   if (!base || base <= 0) return null;
   return ((curr - base) / base) * 100;
 }

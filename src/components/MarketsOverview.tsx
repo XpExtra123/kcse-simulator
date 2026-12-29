@@ -133,7 +133,7 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
         {/* Benchmark & Sector Indices Table (JPX / NYSE / Bloomberg style) */}
         <div className="data-panel">
           <div className="data-panel-header">
-            <span className="data-panel-title">Benchmark &amp; KCSE Sector Indices — {formatMonthLabel(monthIndex)}</span>
+            <span className="data-panel-title">Benchmark &amp; KCSE Sector Indices ({formatMonthLabel(monthIndex)})</span>
             <span className="mono text-muted" style={{ fontSize: 11 }}>
               Closing Session {formatVennsaDate(monthIndex)}
             </span>
@@ -179,7 +179,7 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
         {/* Top Gainers & Top Losers Side-by-Side (Yahoo Finance / Finviz / ASX style) */}
         <div className="data-panel">
           <div className="data-panel-header">
-            <span className="data-panel-title">Market Movers — Top Gainers &amp; Losers</span>
+            <span className="data-panel-title">Market Movers: Top Gainers &amp; Losers</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <div className="ctrl-group">
                 <button className={`ctrl-seg ${moversScope === 'ALL' ? 'active' : ''}`} onClick={() => setMoversScope('ALL')}>

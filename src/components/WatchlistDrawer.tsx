@@ -121,7 +121,7 @@ export const WatchlistDrawer: React.FC<WatchlistDrawerProps> = ({
                           {formatPct(yoy)}
                         </td>
                         <td className="mono text-muted" style={{ textAlign: 'right' }}>
-                          {rank ? `#${rank}` : '—'}
+                          {rank ? `#${rank}` : '-'}
                         </td>
                       </tr>
                     );

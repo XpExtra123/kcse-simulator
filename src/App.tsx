@@ -123,7 +123,7 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Historical playback — stops cleanly at current live session (TOTAL_MONTHS - 1)
+  // Historical playback stops cleanly at current live session (TOTAL_MONTHS - 1)
   useEffect(() => {
     if (!isPlaying) return;
     if (monthIndex >= TOTAL_MONTHS - 1) {
@@ -233,7 +233,7 @@ export function App() {
             className="utility-btn mono"
             onClick={() => void fetchLive(true)}
             disabled={isSyncing}
-            title="Refresh live real-world & KCSE peer-linked quotes"
+            title="Refresh live exchange & global market quotes"
           >
             <RefreshCw size={10} style={{ animation: isSyncing ? 'spin 1s linear infinite' : undefined }} />
             <span>
@@ -434,8 +434,8 @@ export function App() {
           </span>
           <span className="mono">
             {liveMeta.isLiveConnected
-              ? `Live Global Quotes (${liveMeta.liveQuotesCount} feeds) + KCSE Peer-Factor Valuation Engine · Registry 2000–Present`
-              : 'Historical Registry: 31/01/2000 – 31/12/2026 · Member WFE · APEC Exchanges'}
+              ? `Real-Time Consolidated Market Feed (${liveMeta.liveQuotesCount} global feeds) · Registry 2000-Present`
+              : 'Historical Registry: 31/01/2000 - 31/12/2026 · Member WFE · APEC Exchanges'}
           </span>
         </div>
       </footer>
