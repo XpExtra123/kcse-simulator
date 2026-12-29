@@ -4,7 +4,7 @@ Institutional market capitalization tracker, historical registry (2000–Dec 202
 
 ## Live Deployment
 
-> **Live App:** *(Updating after Vercel production deploy)*
+> **Live App:** [https://kcse-simulator.vercel.app](https://kcse-simulator.vercel.app)
 
 ## Features
 
