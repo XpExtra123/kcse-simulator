@@ -1,0 +1,1074 @@
+/* ============================================================================
+   KCSE.VS — KALON CITY SECURITIES EXCHANGE DESIGN SYSTEM
+   Authentic Institutional Market Portal (CompaniesMarketCap / FT / ASX / TradingView)
+   Default: Crisp Light Institutional | Optional: TradingView Matte Charcoal Dark
+   ============================================================================ */
+
+:root,
+[data-theme='light'] {
+  --bg-page: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8f9fb;
+  --bg-hover: #f0f3f7;
+  --bg-vennsa-row: #f2f7fb;
+  --bg-vennsa-row-hover: #e7f1f8;
+  --bg-utility: #0b1c33;
+  --text-utility: #dce4ef;
+  --text-utility-muted: #8fa4bf;
+  --bg-ticker: #111824;
+  --text-ticker: #e8edf4;
+
+  --border: #dfe3e8;
+  --border-strong: #c4cbd4;
+  --border-hairline: #eceff3;
+
+  --text-primary: #111418;
+  --text-secondary: #4a5568;
+  --text-muted: #6c7788;
+
+  --brand: #0c3b66;
+  --brand-accent: #0f5c8a;
+  --brand-soft: #e6f0f7;
+
+  --up: #0d8a4e;
+  --up-bg: #e7f6ee;
+  --down: #c92a2a;
+  --down-bg: #fceaea;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+
+  --chart-bg: #ffffff;
+  --chart-grid: #eceff3;
+  --chart-axis: #6c7788;
+  --shadow-drawer: -12px 0 36px rgba(11, 28, 51, 0.16);
+}
+
+[data-theme='dark'] {
+  --bg-page: #0e1117;
+  --bg-surface: #131722;
+  --bg-subtle: #191e2b;
+  --bg-hover: #212737;
+  --bg-vennsa-row: #162131;
+  --bg-vennsa-row-hover: #1c2b40;
+  --bg-utility: #0a0d14;
+  --text-utility: #d1d4dc;
+  --text-utility-muted: #787b86;
+  --bg-ticker: #0f131c;
+  --text-ticker: #d1d4dc;
+
+  --border: #2a2e39;
+  --border-strong: #3b4152;
+  --border-hairline: #20242f;
+
+  --text-primary: #e2e6ef;
+  --text-secondary: #9aa0ae;
+  --text-muted: #787b86;
+
+  --brand: #5fa8d3;
+  --brand-accent: #2962ff;
+  --brand-soft: rgba(41, 98, 255, 0.14);
+
+  --up: #26a69a;
+  --up-bg: rgba(38, 166, 154, 0.14);
+  --down: #ef5350;
+  --down-bg: rgba(239, 83, 80, 0.14);
+  --warn: #f59e0b;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+
+  --chart-bg: #131722;
+  --chart-grid: #20242f;
+  --chart-axis: #787b86;
+  --shadow-drawer: -16px 0 44px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.serif {
+  font-family: 'IBM Plex Serif', Georgia, serif;
+}
+
+.mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle institutional scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+/* App Shell */
+.kcse-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 1. Top Institutional Utility Strip (Bloomberg / JPX / ASX style) */
+.utility-strip {
+  background: var(--bg-utility);
+  color: var(--text-utility);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 20px;
+  min-height: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.utility-left,
+.utility-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.utility-sep {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.utility-kv {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.utility-k {
+  color: var(--text-utility-muted);
+  font-weight: 500;
+}
+
+.utility-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-utility);
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.utility-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.utility-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
+/* 2. Broadcast Live Ticker Ribbon */
+.ticker-ribbon {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 34px;
+  background: var(--bg-ticker);
+  color: var(--text-ticker);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ticker-tag {
+  flex-shrink: 0;
+  height: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #081221;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  z-index: 3;
+}
+
+.status-square {
+  width: 6px;
+  height: 6px;
+  background: #22c55e;
+  display: inline-block;
+}
+
+.status-square.closed {
+  background: #d97706;
+}
+
+.ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ticker-marquee {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: kcse-tape 130s linear infinite;
+}
+
+.ticker-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes kcse-tape {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.tape-quote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  height: 34px;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: var(--text-ticker);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tape-quote:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tape-vns-bar {
+  width: 3px;
+  height: 12px;
+  background: #38bdf8;
+  display: inline-block;
+}
+
+.ticker-select {
+  flex-shrink: 0;
+  height: 100%;
+  background: #081221;
+  color: #cbd5e1;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0 10px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+  z-index: 3;
+}
+
+/* 3. Institutional Masthead & Navigation */
+.masthead {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+}
+
+.masthead-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.masthead-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0 10px;
+}
+
+.exchange-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exchange-name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.exchange-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.index-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.index-cell {
+  padding: 6px 14px;
+  border-right: 1px solid var(--border);
+  min-width: 132px;
+}
+
+.index-cell:last-child {
+  border-right: none;
+}
+
+.index-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.index-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: 2px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* Flat Underline Exchange Tabs */
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.nav-tabs-flat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.nav-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px 9px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+}
+
+.nav-tab.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.portfolio-link {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 5px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.portfolio-link:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+/* 4. Historical Date & Playback Strip (Clean, Flat, Diegetic) */
+.history-bar {
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 20px;
+}
+
+.history-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.date-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.date-stamp {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 96px;
+}
+
+.date-ddmm {
+  font-size: 11px;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-strong);
+  padding-left: 8px;
+}
+
+.ctrl-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ctrl-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ctrl-btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.ctrl-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.ctrl-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.ctrl-seg {
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ctrl-seg:last-child {
+  border-right: none;
+}
+
+.ctrl-seg.active {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.wire-headline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  max-width: 600px;
+  overflow: hidden;
+}
+
+.wire-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.wire-tag.crisis {
+  background: var(--down-bg);
+  color: var(--down);
+}
+
+.wire-tag.energy {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+/* Hairline Timeline Track */
+.timeline-track-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeline-slider-box {
+  flex: 1;
+  position: relative;
+  padding-top: 2px;
+}
+
+.timeline-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  display: block;
+}
+
+.timeline-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--brand);
+  border: 1.5px solid var(--bg-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.timeline-ticks {
+  position: relative;
+  height: 12px;
+  margin-top: 2px;
+}
+
+.timeline-tick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 7px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transform: translateX(-50%);
+  opacity: 0.7;
+}
+
+.timeline-tick:hover {
+  height: 10px;
+  opacity: 1;
+}
+
+.era-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 11px;
+}
+
+.era-link {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 1px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.era-link:hover {
+  color: var(--text-primary);
+}
+
+.era-link.active {
+  color: var(--brand);
+  font-weight: 700;
+  border-bottom-color: var(--brand);
+}
+
+/* 5. Main Content Container */
+.workspace {
+  flex: 1;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Summary Strip (CompaniesMarketCap style) */
+.summary-band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+  .summary-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.summary-metric {
+  padding: 11px 16px;
+  border-right: 1px solid var(--border);
+}
+
+.summary-metric:last-child {
+  border-right: none;
+}
+
+.summary-metric-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.summary-metric-val {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text-primary);
+}
+
+.summary-metric-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Crisp Data Panel (Zero Glow, 1px Borders) */
+.data-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.data-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.data-panel-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* CompaniesMarketCap-Style Primary Table */
+.cmc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.filter-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  padding: 4px 9px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.filter-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.filter-tab.active {
+  background: var(--brand-soft);
+  border-color: var(--border-strong);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.text-input,
+.select-flat {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 5px 9px;
+  outline: none;
+}
+
+.text-input:focus,
+.select-flat:focus {
+  border-color: var(--brand);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.cmc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.cmc-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cmc-table thead th:hover {
+  color: var(--text-primary);
+}
+
+.cmc-table tbody tr {
+  border-bottom: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+
+.cmc-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.cmc-table tbody tr.vennsa-listing {
+  background: var(--bg-vennsa-row);
+}
+
+.cmc-table tbody tr.vennsa-listing:hover {
+  background: var(--bg-vennsa-row-hover);
+}
+
+.cmc-table td {
+  padding: 8px 10px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.company-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.company-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.company-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exchange-code {
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.text-up {
+  color: var(--up);
+}
+.text-down {
+  color: var(--down);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+
+.delta-up {
+  color: var(--up);
+  font-weight: 600;
+}
+
+.delta-down {
+  color: var(--down);
+  font-weight: 600;
+}
+
+/* Historical Chronicle + Bar Chart Split View */
+.chronicle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 0.95fr);
+  gap: 14px;
+}
+
+@media (max-width: 1080px) {
+  .chronicle-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 32px 210px minmax(0, 1fr) 92px 62px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+
+.bar-row:hover {
+  background: var(--bg-hover);
+}
+
+.bar-row.vennsa-listing {
+  background: var(--bg-vennsa-row);
+}
+
+.bar-track {
+  height: 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+/* Reuters / Bloomberg Wire Feed */
+.wire-list {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.wire-item {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+
+.wire-item:hover {
+  background: var(--bg-hover);
+}
+
+.wire-item.latest {
+  background: var(--bg-vennsa-row);
+  border-left: 3px solid var(--brand);
+}
+
+/* Finviz-Style Squarified Treemap Container */
+.treemap-wrap {
+  background: #14171f;
+  padding: 6px;
+  border-radius: 2px;
+}
+
+/* Institutional Tearsheet Drawer */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 20, 34, 0.55);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tearsheet {
+  width: min(650px, 100vw);
+  height: 100vh;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-drawer);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.tearsheet-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tearsheet-body {
+  padding: 16px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+@media (max-width: 560px) {
+  .kv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--border-strong);
+  font-size: 12px;
+}
+
+.kv-label {
+  color: var(--text-muted);
+}
+
+.kv-val {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Diegetic Exchange Footer */
+.exchange-footer {
+  margin-top: auto;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 20px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.exchange-footer-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
