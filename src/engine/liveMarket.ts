@@ -37,8 +37,7 @@ export interface PeerWeight {
 }
 
 /**
- * Explicit real-world quantitative peer factor baskets for all 28 Vennsan corporations,
- * grounded directly in each company's real-world partners and Pacific/OECD peers from Vennsa.md.
+ * Explicit quantitative global sector baskets for all 15 publicly listed KCSE corporations.
  */
 export const VENNSA_PEER_BASKETS: Record<string, PeerWeight[]> = {
   vsc: [
@@ -118,80 +117,10 @@ export const VENNSA_PEER_BASKETS: Record<string, PeerWeight[]> = {
     { ticker: 'HO.PA', weight: 0.35 },
     { ticker: 'LHX', weight: 0.30 },
   ],
-  cog: [
-    { ticker: 'PLTR', weight: 0.45 },
-    { ticker: 'LHX', weight: 0.30 },
-    { ticker: 'HO.PA', weight: 0.25 },
-  ],
-  ssd: [
-    { ticker: 'RTX', weight: 0.40 },
-    { ticker: 'NOC', weight: 0.35 },
-    { ticker: 'LDO.MI', weight: 0.25 },
-  ],
-  hnr: [
-    { ticker: 'LHX', weight: 0.40 },
-    { ticker: 'LMT', weight: 0.35 },
-    { ticker: 'RTX', weight: 0.25 },
-  ],
-  vrpl: [
-    { ticker: 'LMT', weight: 0.40 },
-    { ticker: 'RTX', weight: 0.35 },
-    { ticker: 'SAAB-B.ST', weight: 0.25 },
-  ],
-  hms: [
-    { ticker: 'HO.PA', weight: 0.40 },
-    { ticker: 'BA.L', weight: 0.35 },
-    { ticker: 'GD', weight: 0.25 },
-  ],
   msys: [
     { ticker: 'SONY', weight: 0.35 },
     { ticker: 'LDO.MI', weight: 0.35 },
     { ticker: 'HON', weight: 0.30 },
-  ],
-  ptc: [
-    { ticker: 'TLS.AX', weight: 0.45 },
-    { ticker: '9432.T', weight: 0.30 },
-    { ticker: 'VOD', weight: 0.25 },
-  ],
-  kds: [
-    { ticker: 'ACN', weight: 0.35 },
-    { ticker: 'IBM', weight: 0.35 },
-    { ticker: 'TCS.NS', weight: 0.30 },
-  ],
-  srg: [
-    { ticker: 'WOW.AX', weight: 0.45 },
-    { ticker: 'KR', weight: 0.30 },
-    { ticker: 'TSCO.L', weight: 0.25 },
-  ],
-  amc: [
-    { ticker: '005380.KS', weight: 0.40 },
-    { ticker: '7270.T', weight: 0.35 },
-    { ticker: 'TM', weight: 0.25 },
-  ],
-  mpf: [
-    { ticker: 'MQG.AX', weight: 0.40 },
-    { ticker: 'GS', weight: 0.30 },
-    { ticker: 'BCS', weight: 0.30 },
-  ],
-  fgpf: [
-    { ticker: 'ADM', weight: 0.40 },
-    { ticker: 'BG', weight: 0.30 },
-    { ticker: 'NESN.SW', weight: 0.30 },
-  ],
-  pim: [
-    { ticker: '7974.T', weight: 0.35 },
-    { ticker: 'UMG.AS', weight: 0.35 },
-    { ticker: 'EA', weight: 0.30 },
-  ],
-  pva: [
-    { ticker: 'C6L.SI', weight: 0.40 },
-    { ticker: 'QAN.AX', weight: 0.35 },
-    { ticker: '9202.T', weight: 0.25 },
-  ],
-  vhg: [
-    { ticker: 'LVS', weight: 0.45 },
-    { ticker: 'WYNN', weight: 0.30 },
-    { ticker: 'MAR', weight: 0.25 },
   ],
 };
 

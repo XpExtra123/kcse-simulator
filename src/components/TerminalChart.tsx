@@ -20,10 +20,10 @@ const SERIES_COLORS = ['#0f5c8a', '#d97706', '#0d8a4e', '#c92a2a', '#6d28d9', '#
 
 const PRESETS = [
   { label: 'Semiconductors: VSC · NVDA · TSM · Samsung · SK Hynix · INTC', ids: ['vsc', 'nvda', 'tsm', 'samsung', 'skhynix', 'intc'] },
-  { label: '2000 Leaders vs 2026: PTC · GE · CSCO · NOK · MSFT · VSC', ids: ['ptc', 'ge', 'csco', 'nok', 'msft', 'vsc'] },
-  { label: 'Nuclear & Grid Power: PMEC · GEV · CEG · KDS', ids: ['pmec', 'gev', 'ceg', 'kds'] },
+  { label: '2000 Leaders vs 2026: GE · CSCO · NOK · MSFT · NBV · VSC', ids: ['ge', 'csco', 'nok', 'msft', 'nbv', 'vsc'] },
+  { label: 'Nuclear & Grid Power: PMEC · GEV · CEG · 6501.T', ids: ['pmec', 'gev', 'ceg', 'hitachi'] },
   { label: 'KCSE Top 6 Domestic', ids: ['vsc', 'pmec', 'prb', 'nbv', 'ais', 'tpcn'] },
-  { label: 'Defense Primes: AIS · VED · KEG · LMT · RHM', ids: ['ais', 'ved', 'keg', 'lmt', 'rhm'] },
+  { label: 'Defense Primes: AIS · VED · KEG · KS · LMT · RHM', ids: ['ais', 'ved', 'keg', 'ks', 'lmt', 'rhm'] },
 ];
 
 type RangeOpt = '1Y' | '3Y' | '5Y' | '10Y' | 'MAX';
@@ -207,7 +207,7 @@ export const TerminalChart: React.FC<TerminalChartProps> = ({
               Equities
             </button>
             <button className={`ctrl-seg ${chartMode === 'INDICES' ? 'active' : ''}`} onClick={() => setChartMode('INDICES')}>
-              KCSE-28 vs Global 100
+              KCSE-15 vs Global 100
             </button>
           </div>
           <div className="ctrl-group">
@@ -359,7 +359,7 @@ export const TerminalChart: React.FC<TerminalChartProps> = ({
         >
           <span className="mono">
             <span style={{ display: 'inline-block', width: 10, height: 3, background: '#0f5c8a', marginRight: 6, verticalAlign: 'middle' }} />
-            <strong>KCSE-28 Composite:</strong>{' '}
+            <strong>KCSE-15 Composite:</strong>{' '}
             {metricMode === 'PCT'
               ? formatPct(((macro[activeMonth].kcseIndex - kBase) / kBase) * 100)
               : macro[activeMonth].kcseIndex.toLocaleString('en-US', { maximumFractionDigits: 1 })}

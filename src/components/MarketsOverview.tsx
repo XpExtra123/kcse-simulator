@@ -3,6 +3,7 @@ import type { ComputedCompany, Currency, MacroMonth, MarketEvent, Sector } from 
 import type { LiveOverlayMeta } from '../engine/liveMarket';
 import { formatCap, formatPct, getReturnOverMonths, getYtdReturn } from '../engine/simulation';
 import { formatMonthLabel, formatVennsaDate, TOTAL_MONTHS } from '../data/macro';
+import { UNLISTED_VENNSA_DEFENSE } from '../data/vennsaCompanies';
 import { CompanyLogo, CountryFlag } from './FlagsAndLogos';
 
 interface MarketsOverviewProps {
@@ -50,8 +51,8 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
     const pct = (curr: number, prev: number) => (prev > 0 ? ((curr - prev) / prev) * 100 : 0);
 
     const kcseRow = {
-      code: 'KCSE-28',
-      name: 'KCSE-28 Vennsa Composite',
+      code: 'KCSE-15',
+      name: 'KCSE-15 Vennsa Composite',
       level: macro.kcseIndex.toLocaleString('en-US', { maximumFractionDigits: 1 }),
       capStr: formatCap(macro.totalVennsaCapUsdB, currency, macro.usdToVsd),
       m1: pct(macro.kcseIndex, prevMonthMacro.kcseIndex),
@@ -319,6 +320,36 @@ export const MarketsOverview: React.FC<MarketsOverviewProps> = ({
                 </>
               )}
             </div>
+          </div>
+        </div>
+
+        {/* Unlisted / Privately Held Vennsan Defense Contractors */}
+        <div className="data-panel">
+          <div className="data-panel-header">
+            <span className="data-panel-title">Unlisted &amp; Privately Held Vennsan Defense Contractors</span>
+            <span className="mono text-muted" style={{ fontSize: 11 }}>Non-Public Registry</span>
+          </div>
+          <div className="table-scroll">
+            <table className="cmc-table">
+              <thead>
+                <tr>
+                  <th>Contractor</th>
+                  <th>HQ</th>
+                  <th>Ownership / Status</th>
+                  <th>Primary Defense Programs</th>
+                </tr>
+              </thead>
+              <tbody>
+                {UNLISTED_VENNSA_DEFENSE.map((firm) => (
+                  <tr key={firm.name} style={{ cursor: 'default' }}>
+                    <td style={{ fontWeight: 600 }}>{firm.name}</td>
+                    <td className="text-muted" style={{ fontSize: 11.5 }}>{firm.hq}</td>
+                    <td className="mono text-muted" style={{ fontSize: 11 }}>{firm.status}</td>
+                    <td className="text-muted" style={{ fontSize: 11.5, whiteSpace: 'normal', lineHeight: 1.4 }}>{firm.focus}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

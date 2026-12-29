@@ -103,7 +103,7 @@ export function App() {
     'vsc',
     'nvda',
     'tsm',
-    'ptc',
+    'samsung',
     'pmec',
     'aapl',
   ]);
@@ -112,7 +112,7 @@ export function App() {
     'pmec',
     'prb',
     'nbv',
-    'ptc',
+    'ais',
     'aapl',
     'nvda',
     'tsm',
@@ -289,7 +289,7 @@ export function App() {
 
             <div className="index-strip">
               <div className="index-cell">
-                <div className="index-label">KCSE-28 Vennsa</div>
+                <div className="index-label">KCSE-15 Vennsa</div>
                 <div className="index-val mono">
                   <span>{currMacro.kcseIndex.toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
                   <span className={kcseYoy >= 0 ? 'delta-up' : 'delta-down'} style={{ fontSize: 11 }}>

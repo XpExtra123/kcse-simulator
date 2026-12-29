@@ -344,54 +344,6 @@ export const CompanyLogo: React.FC<{
           <circle cx="12" cy="12" r="2.5" fill="#ffffff" />
         </svg>
       );
-    case 'ptc':
-      // Classic telecom signal wave in slate navy
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" style={style}>
-          <rect width="24" height="24" rx="4" fill="#1e293b" />
-          <path d="M5,16 Q12,6 19,16" fill="none" stroke="#94a3b8" strokeWidth="2" />
-          <path d="M8,16 Q12,10 16,16" fill="none" stroke="#e2e8f0" strokeWidth="2" />
-          <circle cx="12" cy="17" r="2" fill="#38bdf8" />
-        </svg>
-      );
-    case 'mpf':
-      // Meridian Pacific Financial crest
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" style={style}>
-          <rect width="24" height="24" rx="4" fill="#2c243b" />
-          <polygon points="12,4 19.5,12 12,20 4.5,12" fill="none" stroke="#cbd5e1" strokeWidth="1.8" />
-          <line x1="6" y1="12" x2="18" y2="12" stroke="#d4af37" strokeWidth="1.8" />
-        </svg>
-      );
-    case 'kds':
-      // Kalon Data Systems stacked racks
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" style={style}>
-          <rect width="24" height="24" rx="4" fill="#0f172a" />
-          <rect x="5" y="6" width="14" height="3.2" rx="1" fill="#0ea5e9" />
-          <rect x="5" y="10.6" width="10" height="3.2" rx="1" fill="#ffffff" />
-          <rect x="5" y="15.2" width="14" height="3.2" rx="1" fill="#38bdf8" />
-        </svg>
-      );
-    case 'pva':
-      // Pacific Vennsa Airlines tail fin
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" style={style}>
-          <rect width="24" height="24" rx="4" fill="#0d2b4e" />
-          <path d="M6,18 L13,5 L18,5 L14,18 Z" fill="#f8fafc" />
-          <path d="M12.5,12 L17.5,12 L16.2,15 L11.5,15 Z" fill="#0284c7" />
-        </svg>
-      );
-    case 'cog':
-      // Autonomous flight reticle
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" style={style}>
-          <rect width="24" height="24" rx="4" fill="#18181b" />
-          <circle cx="12" cy="12" r="6" fill="none" stroke="#e4e4e7" strokeWidth="1.8" />
-          <circle cx="12" cy="12" r="2" fill="#ef4444" />
-          <path d="M12,3 V6 M12,18 V21 M3,12 H6 M18,12 H21" stroke="#a1a1aa" strokeWidth="1.5" />
-        </svg>
-      );
     case 'aapl':
       return (
         <svg width={s} height={s} viewBox="0 0 24 24" style={style}>
